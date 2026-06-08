@@ -1,0 +1,99 @@
+// =============================================================================
+// Firestore Security Rules for Idea Commons (灵感公地)
+// =============================================================================
+//
+// These rules enforce:
+//   1. All ideas data is publicly readable (open data).
+//   2. Only authenticated users can create ideas and comments.
+//   3. Users can update/delete only their own content.
+//   4. User profiles are readable by all, writable only by the owner.
+//
+// Deploy: firebase deploy --only firestore:rules
+
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // =========================================================================
+    // Ideas collection — publicly readable
+    // =========================================================================
+    match /ideas/{ideaId} {
+
+      // Anyone can read ideas (open data principle)
+      allow read: if true;
+
+      // Only authenticated users can create ideas
+      allow create: if request.auth != null
+                    && request.resource.data.keys().hasAll(['title', 'summary', 'license', 'authorId'])
+                    && request.resource.data.title is string
+                    && request.resource.data.title.size() > 0
+                    && request.resource.data.title.size() <= 100
+                    && request.resource.data.summary is string
+                    && request.resource.data.summary.size() <= 5000
+                    && request.resource.data.authorId == request.auth.uid;
+
+      // Authors can update their own ideas
+      allow update: if request.auth != null
+                    && resource.data.authorId == request.auth.uid;
+
+      // Authors can delete their own ideas
+      allow delete: if request.auth != null
+                    && resource.data.authorId == request.auth.uid;
+
+      // =======================================================================
+      // Comments sub-collection under each idea
+      // =======================================================================
+      match /comments/{commentId} {
+
+        // Anyone can read comments
+        allow read: if true;
+
+        // Only authenticated users can comment
+        allow create: if request.auth != null
+                      && request.resource.data.keys().hasAll(['content', 'authorId'])
+                      && request.resource.data.content is string
+                      && request.resource.data.content.size() > 0
+                      && request.resource.data.content.size() <= 1000
+                      && request.resource.data.authorId == request.auth.uid;
+
+        // Authors can update their own comments
+        allow update: if request.auth != null
+                      && resource.data.authorId == request.auth.uid;
+
+        // Authors can delete their own comments
+        allow delete: if request.auth != null
+                      && resource.data.authorId == request.auth.uid;
+      }
+    }
+
+    // =========================================================================
+    // Users collection — profile data
+    // =========================================================================
+    match /users/{userId} {
+
+      // Anyone can read user profiles
+      allow read: if true;
+
+      // Users can create their own profile
+      allow create: if request.auth != null
+                    && request.auth.uid == userId;
+
+      // Users can update their own profile
+      allow update: if request.auth != null
+                    && request.auth.uid == userId
+                    && request.resource.data.id == userId;
+
+      // Self-deletion allowed
+      allow delete: if request.auth != null
+                    && request.auth.uid == userId;
+    }
+
+    // =========================================================================
+    // Deny everything else
+    // =========================================================================
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

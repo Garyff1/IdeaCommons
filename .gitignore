@@ -1,0 +1,49 @@
+# ------------------------------
+# Android / Gradle
+# ------------------------------
+*.iml
+.gradle
+/local.properties
+/.idea
+.DS_Store
+/build
+/captures
+.externalNativeBuild
+.cxx
+local.properties
+
+# ------------------------------
+# App build output
+# ------------------------------
+/app/build
+/app/release
+
+# ------------------------------
+# Firebase
+# ------------------------------
+/google-services.json
+*.google-services.json
+
+# ------------------------------
+# IDE
+# ------------------------------
+*.swp
+*.swo
+*~
+.vscode/
+.idea/
+
+# ------------------------------
+# OS
+# ------------------------------
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# ------------------------------
+# Signing
+# ------------------------------
+*.keystore
+*.jks
+signing.properties

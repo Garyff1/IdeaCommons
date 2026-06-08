@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">灵感公地</string>
+    <string name="app_name_en">Idea Commons</string>
+
+    <!-- Navigation -->
+    <string name="nav_ideas">创意广场</string>
+    <string name="nav_profile">我的</string>
+
+    <!-- Actions -->
+    <string name="action_submit">提交创意</string>
+    <string name="action_export">导出数据</string>
+    <string name="action_login">登录</string>
+    <string name="action_register">注册</string>
+    <string name="action_logout">退出登录</string>
+    <string name="action_retry">重试</string>
+    <string name="action_back">返回</string>
+    <string name="action_refresh">刷新</string>
+    <string name="action_search">搜索</string>
+    <string name="action_send">发送</string>
+
+    <!-- Labels -->
+    <string name="label_title">标题</string>
+    <string name="label_summary">核心概述</string>
+    <string name="label_tags">分类标签</string>
+    <string name="label_license">授权协议</string>
+    <string name="label_comments">评论</string>
+    <string name="label_author">作者</string>
+    <string name="label_email">邮箱</string>
+    <string name="label_password">密码</string>
+    <string name="label_display_name">昵称</string>
+    <string name="label_contact_link">联系方式</string>
+
+    <!-- Messages -->
+    <string name="msg_loading">加载中…</string>
+    <string name="msg_empty_ideas">还没有创意</string>
+    <string name="msg_empty_comments">暂无评论</string>
+    <string name="msg_login_required">请先登录</string>
+    <string name="msg_no_contact">作者暂未公开联系方式，可以先在评论区留言</string>
+    <string name="msg_license_notice">本创意核心概述受所选协议保护，使用前请遵守条款。</string>
+    <string name="msg_code_license">本应用代码基于 MIT 协议开源。创意内容受各自作者的 CC 协议保护。</string>
+    <string name="msg_anonymous">匿名用户</string>
+
+    <!-- Welcome screen -->
+    <string name="welcome_title">灵感公地</string>
+    <string name="welcome_subtitle">Idea Commons</string>
+    <string name="welcome_get_started">开始探索</string>
+    <string name="welcome_what_is">🧠 这里是什么地方？</string>
+    <string name="welcome_what_is_body">灵感公地是一个开放的创意共享社区。\n\n在这里，你可以发布你的奇思妙想——无论是一个改变世界的技术方案、一件先锋的艺术作品构想、一个有趣的社会实验，还是天马行空的纯幻想设定。</string>
+    <string name="welcome_rules">📜 使用公约</string>
+    <string name="welcome_rules_body">1. 尊重授权：每个创意都受其作者选择的 Creative Commons 协议保护\n2. 友善评论：交流时保持礼貌和建设性\n3. 鼓励组队：找到志同道合的人一起实现创意\n4. 开放共享：平台数据对社区开放，创意内容版权归作者所有</string>
+    <string name="welcome_license">⚖️ 授权说明</string>
+    <string name="welcome_license_body">提交创意时，你需要选择一种 Creative Commons 授权协议。\n这决定了他人如何使用你的创意内容。\n\n• CC BY-SA 4.0：允许商业使用和修改，但必须署名并以相同协议共享\n• CC BY-NC-SA 4.0：仅允许非商业使用\n• CC BY-ND 4.0：允许使用但不得修改\n• CC0：放弃版权，作品进入公共领域\n\n选择请谨慎，提交后不可修改授权类型哦！</string>
+
+    <!-- Export -->
+    <string name="export_title">导出创意数据集</string>
+    <string name="export_description">灵感公地的所有创意数据以 JSON 格式开放下载。\n\n数据包含：创意标题、标签、核心概述、授权协议、作者和时间戳。\n\n⚠️ 请注意：创意内容受各自作者选择的 CC 协议保护，使用前请遵守相应条款。</string>
+    <string name="export_button">导出并分享 JSON 文件</string>
+
+    <!-- Filter -->
+    <string name="filter_by_tag">按分类筛选</string>
+    <string name="filter_by_license">按授权协议筛选</string>
+    <string name="filter_clear">清除筛选</string>
+
+    <!-- Errors -->
+    <string name="error_generic">出错了</string>
+    <string name="error_network">网络连接失败</string>
+</resources>

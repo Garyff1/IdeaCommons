@@ -1,0 +1,220 @@
+package com.ideacommons.app.data.remote
+
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.auth.FirebaseUser
+import com.google.firebase.firestore.CollectionReference
+import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.Query
+import com.google.firebase.storage.FirebaseStorage
+import kotlinx.coroutines.tasks.await
+
+/**
+ * Central data access point for all Firebase services.
+ * Wraps Firebase SDK calls with Kotlin coroutines for clean async usage.
+ * Provides typed CollectionReferences and common query operations.
+ */
+class FirebaseDataSource {
+
+    // --- Firebase service instances ---
+
+    val auth: FirebaseAuth get() = FirebaseAuth.getInstance()
+    val currentUser: FirebaseUser? get() = auth.currentUser
+    val isLoggedIn: Boolean get() = currentUser != null
+
+    private val firestore: FirebaseFirestore get() = FirebaseFirestore.getInstance()
+    private val storage: FirebaseStorage get() = FirebaseStorage.getInstance()
+
+    // --- Firestore collection references ---
+
+    /** Top-level ideas collection. */
+    val ideasCollection: CollectionReference
+        get() = firestore.collection("ideas")
+
+    /** Users collection for public profiles. */
+    val usersCollection: CollectionReference
+        get() = firestore.collection("users")
+
+    /** Sub-collection of comments for a given idea document ID. */
+    fun commentsCollection(ideaId: String): CollectionReference =
+        ideasCollection.document(ideaId).collection("comments")
+
+    // --- Storage references (reserved for future image upload) ---
+
+    /** Root storage reference for idea images. */
+    val ideaImagesRef get() = storage.reference.child("idea_images")
+
+    // --- Auth operations ---
+
+    /**
+     * Creates a new user with email and password.
+     * Returns the authenticated FirebaseUser on success.
+     */
+    suspend fun registerWithEmail(email: String, password: String): FirebaseUser {
+        val result = auth.createUserWithEmailAndPassword(email, password).await()
+        return result.user ?: throw IllegalStateException("User creation returned null")
+    }
+
+    /**
+     * Signs in with email and password.
+     * Returns the authenticated FirebaseUser on success.
+     */
+    suspend fun signInWithEmail(email: String, password: String): FirebaseUser {
+        val result = auth.signInWithEmailAndPassword(email, password).await()
+        return result.user ?: throw IllegalStateException("Sign-in returned null")
+    }
+
+    /** Signs in anonymously. Returns the anonymous FirebaseUser. */
+    suspend fun signInAnonymously(): FirebaseUser {
+        val result = auth.signInAnonymously().await()
+        return result.user ?: throw IllegalStateException("Anonymous sign-in returned null")
+    }
+
+    /** Signs out the current user. */
+    fun signOut() {
+        auth.signOut()
+    }
+
+    // --- Firestore read operations ---
+
+    /**
+     * Fetches all ideas ordered by creation time descending.
+     * Returns an empty list on any failure.
+     */
+    suspend fun getAllIdeas(): List<Map<String, Any?>> {
+        return try {
+            val snapshot = ideasCollection
+                .orderBy("createdAt", Query.Direction.DESCENDING)
+                .get()
+                .await()
+            snapshot.documents.map { it.data ?: emptyMap() }
+        } catch (e: Exception) {
+            emptyList()
+        }
+    }
+
+    /**
+     * Fetches all ideas as raw DocumentSnapshot objects for full data access (including document ID).
+     */
+    suspend fun getAllIdeaSnapshots(): List<com.google.firebase.firestore.DocumentSnapshot> {
+        return try {
+            ideasCollection
+                .orderBy("createdAt", Query.Direction.DESCENDING)
+                .get()
+                .await()
+                .documents
+        } catch (e: Exception) {
+            emptyList()
+        }
+    }
+
+    /**
+     * Fetches ideas authored by a specific user.
+     */
+    suspend fun getIdeasByAuthor(authorId: String): List<com.google.firebase.firestore.DocumentSnapshot> {
+        return try {
+            ideasCollection
+                .whereEqualTo("authorId", authorId)
+                .orderBy("createdAt", Query.Direction.DESCENDING)
+                .get()
+                .await()
+                .documents
+        } catch (e: Exception) {
+            emptyList()
+        }
+    }
+
+    /**
+     * Fetches a single idea document by its ID.
+     * Returns null if the document doesn't exist or on error.
+     */
+    suspend fun getIdea(ideaId: String): Map<String, Any?>? {
+        return try {
+            val doc = ideasCollection.document(ideaId).get().await()
+            if (doc.exists()) doc.data else null
+        } catch (e: Exception) {
+            null
+        }
+    }
+
+    // --- Firestore write operations ---
+
+    /**
+     * Adds a new idea document to Firestore.
+     * The document ID is auto-generated by Firestore.
+     * Returns the generated document ID.
+     */
+    suspend fun addIdea(data: Map<String, Any?>): String {
+        val docRef = ideasCollection.add(data).await()
+        return docRef.id
+    }
+
+    /**
+     * Updates an existing idea document.
+     * Only the fields provided in [data] are updated (not a full replacement).
+     */
+    suspend fun updateIdea(ideaId: String, data: Map<String, Any?>) {
+        ideasCollection.document(ideaId).update(data).await()
+    }
+
+    // --- Comment operations ---
+
+    /**
+     * Fetches all comments for a given idea, ordered by creation time ascending.
+     */
+    suspend fun getComments(ideaId: String): List<Map<String, Any?>> {
+        return try {
+            val snapshot = commentsCollection(ideaId)
+                .orderBy("createdAt", Query.Direction.ASCENDING)
+                .get()
+                .await()
+            snapshot.documents.map { it.data ?: emptyMap() }
+        } catch (e: Exception) {
+            emptyList()
+        }
+    }
+
+    /**
+     * Fetches comments for an idea as DocumentSnapshots (includes document ID).
+     */
+    suspend fun getCommentSnapshots(ideaId: String): List<com.google.firebase.firestore.DocumentSnapshot> {
+        return try {
+            commentsCollection(ideaId)
+                .orderBy("createdAt", Query.Direction.ASCENDING)
+                .get()
+                .await()
+                .documents
+        } catch (e: Exception) {
+            emptyList()
+        }
+    }
+
+    /**
+     * Adds a comment to an idea's comments sub-collection.
+     * Returns the generated document ID.
+     */
+    suspend fun addComment(ideaId: String, data: Map<String, Any?>): String {
+        val docRef = commentsCollection(ideaId).add(data).await()
+        return docRef.id
+    }
+
+    // --- User profile operations ---
+
+    /**
+     * Fetches a user profile document by Auth UID.
+     */
+    suspend fun getUserProfile(userId: String): Map<String, Any?>? {
+        return try {
+            val doc = usersCollection.document(userId).get().await()
+            if (doc.exists()) doc.data else null
+        } catch (e: Exception) {
+            null
+        }
+    }
+
+    /**
+     * Creates or updates a user profile document.
+     */
+    suspend fun setUserProfile(userId: String, data: Map<String, Any?>) {
+        usersCollection.document(userId).set(data).await()
+    }
+}
